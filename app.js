@@ -35,21 +35,39 @@ const accounts=()=>Object.fromEntries(Object.entries(s.accounts).map(([k,a])=>[k
 const check=(n,t,v=false)=>`<label><input name="${n}" type="checkbox" ${v?'checked':''}> ${t}</label>`
 const types={'Зарплата':'Зарплата','Аванс':'Аванс'}
 const paths={home:'M3 10L12 3 21 10V21H15V14H9V21H3Z',goals:'M3 6H21V20H3ZM3 6L17 2V6M21 11H15V15H21',add:'M12 4V20M4 12H20',plan:'M3 5H21V21H3ZM3 10H21M8 3V7M16 3V7M8 15H11',history:'M4 10A9 9 0 1 1 5 17M3 5V11H9M12 7V13L16 15'}
+function reserved(id,except='',limit=''){
+ return sum(s.purchases.filter(p=>p.id===id&&p.key!==except&&(!limit||!p.date||p.date<limit)).map(p=>p.value))
+}
+function freeLife(except='',limit=s.next){return life()-reserved('life',except,limit)}
+function monthTitle(){
+ const d=new Date(),m=d.toLocaleString('ru',{month:'long'})
+ return '<h1>'+m[0].toUpperCase()+m.slice(1)+' <span>'+d.getFullYear()+'</span></h1>'
+}
+function purchaseList(){
+ if(!s.purchases.length)return ''
+ const rows=[...s.purchases].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).map(p=>
+ row(btn('buy:'+p.key,esc(p.name)+'<small>'+esc(s.accounts[p.id].name)+' · '+(p.date?dateText(p.date):'Без даты')+'</small>','link'),'<strong>'+money(p.value)+'</strong><button type="button" class="delete" data-a="remove:'+p.key+'" aria-label="Удалить: '+esc(p.name)+'"><svg viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button>')).join('')
+ return card(rows+row('Всего запланировано','<strong>'+money(sum(s.purchases.map(p=>p.value)))+'</strong>'))
+}
 function render(){
  $('nav').innerHTML=Object.entries({home:'Главная',goals:'Счета',add:'',plan:'Планы',history:'История'}).map(([k,v])=>btn(k,`<svg aria-label="${v||'Добавить'}" viewBox="0 0 24 24"><path d="${paths[k]}"/></svg>${v}`,k===tab?'active':k==='add'?'add':'')).join('')
- const list=Object.entries(s.accounts).map(([k,a])=>row(btn('acc:'+k,esc(a.name),'link'),'<strong>'+money(a.balance)+'</strong>')+(a.target?`<small>Цель ${money(a.target)} · ${a.by?dateText(a.by):'как можно скорее'}</small><progress max="${a.target}" value="${a.balance}"></progress>`:'')).join('')
+ const list=Object.entries(s.accounts).map(([k,a])=>row(btn('acc:'+k,esc(a.name)+(reserved(k)?'<small>После покупок · '+money(a.balance-reserved(k))+'</small>':''),'link'),'<strong>'+money(a.balance)+'</strong>')+(a.target?`<small>Цель ${money(a.target)} · ${a.by?dateText(a.by):'как можно скорее'}</small><progress max="${a.target}" value="${a.balance}"></progress>`:'')).join('')
  const plans=s.plans.filter(p=>p.left).map(p=>card(row(esc(p.name)+'<small>Вернуть в '+esc(s.accounts[p.id].name)+'</small>',btn('repay:'+p.key,money(p.left)))+`<progress value="${p.total-p.left}" max="${p.total}"></progress><small>План на следующую выплату · ${money(Math.ceil(p.left/p.count))}</small><br>`)).join('')
  const batch=s.batch, pending=batch?.rows.filter(x=>!x.done&&x.value)
  const checklist=pending?.length?'<h2>Осталось распределить · '+money(sum(pending.map(r=>r.value)))+'</h2>'+card(batch.rows.map((r,i)=>r.value?row(esc(r.label),'<strong>'+money(r.value)+'</strong>'+(r.done?'✓':btn('tick:'+i,'○','check'))):'').join(''))+'<small>Нажми на кружок, когда переведешь деньги</small>':''
  const rules=s.rules.map((r,i)=>row(esc(r.name)+'<small>'+(r.type||'Каждая выплата')+' · '+esc(s.accounts[r.id]?.name||'Отдельно')+(r.until?' до '+dateText(r.until):'')+'</small>',btn('rule:'+i,money(r.amount)))).join('')
  const pages={
- home:`<div class="hero"><small>Доступно на жизнь</small>${btn('balance',money(life()),'big')}<div class="row"><div><small>В день</small><b>${daily(life())}</b></div><div><small>Дней до выплаты</small><b>${days()||'—'}</b></div></div>${btn('period',s.next?(days()?'Следующая выплата · ':'Обновить дату · ')+dateText(s.next)+' ›':'Указать дату выплаты ›','link')}</div>`+
+ home:monthTitle()+'<div class="summary"><small>На жизнь до выплаты</small>'+btn('balance',money(freeLife()),'big')+
+ (reserved('life','',s.next)?'<small>На счете '+money(life())+' · В планах '+money(reserved('life','',s.next))+'</small>':'')+
+ '<div class="stats"><div><small>В день</small><strong>'+daily(Math.max(0,freeLife()))+'</strong></div><div><small>Дней осталось</small><strong>'+(days()||'–')+'</strong></div></div>'+
+ btn('period',s.next?(days()?'Выплата · ':'Обновить дату · ')+dateText(s.next)+' ›':'Указать дату выплаты ›','link')+'</div>'+
+ (freeLife()<0?box('Для покупок не хватает '+money(-freeLife())):'')+
  '<div class="actions">'+btn('spend','Добавить расход','pink')+btn('balance','Сверить остаток')+'</div>'+
  (pending?.length?checklist:btn('pay','Распределить зарплату','primary'))+
  (!s.history.length?box('Начни с текущего остатка и даты выплаты. В разделе "Планы" добавь обязательные расходы, а в "Счетах" укажи цели.'):'')+
- '<h2>Покупки</h2>'+btn('buy','＋ Запланировать покупку','wide')+plans+'<h2>Мои счета</h2>'+card(list),
+ '<h2>Покупки</h2>'+purchaseList()+btn('buy','＋ Запланировать покупку','wide')+plans+'<h2>Мои счета</h2>'+card(list),
  goals:'<h1>Счета и цели</h1>'+card(list)+btn('acc','＋ Создать счет','wide')+'<p class="note">Нажми на счет, чтобы изменить баланс или задать цель. Цели пополняются в порядке списка, свободный остаток идет в Сокровищницу.</p>',
- plan:'<h1>Планирование</h1>'+btn('period','Следующая выплата · '+dateText(s.next),'wide')+'<h2>Покупки</h2>'+card(s.purchases.map(p=>row(esc(p.name)+'<small>'+esc(p.date||'Без даты')+'</small>',btn('buy:'+p.key,money(p.value)))).join(''))+btn('buy','＋ Запланировать покупку','wide')+'<h2>Восстановление</h2>'+(plans||box('Здесь появятся суммы, которые нужно вернуть после покупок.'))+'<h2>Обязательные расходы</h2>'+card(rules)+btn('rule','＋ Добавить расход по графику','wide'),
+ plan:'<h1>Планирование</h1>'+btn('period','Выплата · '+dateText(s.next),'wide')+'<h2>Покупки</h2>'+purchaseList()+'<small>В дневном бюджете учтены покупки со счета На жизнь до выплаты и без даты.</small>'+btn('buy','＋ Запланировать покупку','wide')+'<h2>Восстановление</h2>'+(plans||box('Здесь появятся суммы, которые нужно вернуть после покупок.'))+'<h2>Обязательные расходы</h2>'+card(rules)+btn('rule','＋ Добавить расход по графику','wide'),
  history:'<h1>История</h1>'+card(s.history.map(h=>row(esc(h.title)+'<small>'+esc(h.date)+'</small>',h.value===null?'':'<strong>'+money(h.value)+'</strong>')).join('')||'<p class="note">Пока нет операций</p>')}
  $('view').innerHTML=pages[tab]
 }
@@ -78,7 +96,7 @@ function action(a,k){
  let id=a==='balance'?'life':k,old=s.accounts[id]||account('')
  return show(id?'Изменить счет':'Новый счет',(id==='life'?'':field('name','Название',old.name,'text','required maxlength="60"'))+amount('balance','Фактический остаток, ₽',num(old.balance))+(id==='life'?'':amount('target','Цель, ₽ · 0 без цели',num(old.target))+field('by','Срок достижения',old.by,'date')),v=>{
  const x={name:v.name||old.name,balance:cents(v.balance),target:cents(v.target||0),by:v.by||''};s.accounts[id||uid()]=x;log('Сверка · '+x.name,x.balance-old.balance)
- },'Сохранить',v=>id==='life'?box('В день · '+daily(cents(v.balance))):'')
+ },'Сохранить',v=>id==='life'?box('В день · '+daily(Math.max(0,cents(v.balance)-reserved('life','',s.next)))):'')
  }
  if(a==='period')return show('График выплат',field('last','Последняя выплата',s.last,'date')+field('next','Следующая выплата',s.next,'date','required'),v=>{s.next=v.next;s.last=v.last;log('Следующая выплата · '+v.next)},'Сохранить',v=>v.last?box('Прогноз · '+dateText(forecast(v.last,s))):'')
  if(a==='rule'){
@@ -88,11 +106,23 @@ function action(a,k){
  s.rules[k??s.rules.length]={name:v.name,id:v.id,amount:cents(v.value),type:v.type,until:v.until}
  })
  }
+ if(a==='remove'){
+ const p=s.purchases.find(x=>x.key===k)
+ if(!p)return
+ const after=s.accounts[p.id].balance-reserved(p.id,k)
+ return show('Удалить покупку?',box(esc(p.name)+' · '+money(p.value))+
+ (p.id==='life'?'':row('После планов · '+esc(s.accounts[p.id].name),'<strong>'+money(after)+'</strong>'))+
+ row('На жизнь до выплаты','<strong>'+money(freeLife(k))+'</strong>')+
+ row('В день','<strong>'+daily(Math.max(0,freeLife(k)))+'</strong>')+
+ '<small>Изменится только прогноз. Деньги со счета не спишутся.</small>'+btn('close','Отмена','wide'),()=>{
+ s.purchases=s.purchases.filter(x=>x.key!==k)
+ },'Удалить из плана')
+ }
  if(a==='spend'||a==='buy'){
  const buy=a==='buy',p=s.purchases.find(x=>x.key===k),id=p?.id||(buy?'fund':'life')
- return show(buy?'Покупка':'Расход',amount('value','Сумма, ₽',p?num(p.value):'')+field('name','Название',p?.name||'')+pick('id','Откуда списать',accounts(),id)+(buy?field('date','Планируемая дата',p?.date||'','date')+pick('mode','Действие',{plan:'Сохранить план',now:'Покупка совершена',...(p?{cancel:'Удалить план'}:{})},'plan'):'')+pick('count','Вернуть на счет',{'0':'Не восстанавливать','1':'Как можно скорее','2':'За 2 выплаты','3':'За 3 выплаты','4':'За 4 выплаты'},String(p?.count??(buy?1:0))),v=>{
+ return show(buy?'Покупка':'Расход',amount('value','Сумма, ₽',p?num(p.value):'')+field('name','Название',p?.name||'')+pick('id','Откуда списать',accounts(),id)+(buy?field('date','Планируемая дата',p?.date||'','date')+pick('mode','Действие',{plan:'Сохранить план',now:'Покупка совершена'},'plan'):'')+pick('count','Вернуть на счет',{'0':'Не восстанавливать','1':'Как можно скорее','2':'За 2 выплаты','3':'За 3 выплаты','4':'За 4 выплаты'},String(p?.count??(buy?1:0))),v=>{
  if(p)s.purchases=s.purchases.filter(x=>x.key!==k)
- if(v.mode==='cancel')return
+ 
  const value=cents(v.value),name=v.name||(buy?'Покупка':'Расход'),acc=s.accounts[v.id]
  if(!value)throw Error('Укажи стоимость')
  if(v.mode==='plan'){s.purchases.push({name,id:v.id,date:v.date,count:+v.count,value,key:k||uid()});tab='plan';return}
@@ -100,9 +130,10 @@ function action(a,k){
  acc.balance-=value;log(name+' · '+acc.name,-value)
  if(+v.count)s.plans.push({id:v.id,key:uid(),name,total:value,left:value,count:+v.count})
  },'Подтвердить',v=>{
- if(!v.value||v.mode==='cancel')return ''
- let x=cents(v.value),rest=s.accounts[v.id].balance-x
- return box('После покупки · '+money(rest)+'<br>На жизнь · '+money(v.id==='life'?rest:life())+'<br>В день · '+daily(v.id==='life'?rest:life())+(+v.count?'<br>План возврата без учета дохода · '+split(x,+v.count).map(money).join(' + '):''))
+ if(!v.value)return ''
+ let x=cents(v.value),rest=s.accounts[v.id].balance-reserved(v.id,k)-x
+ const projected=freeLife(k)-(v.id==='life'&&(v.mode!=='plan'||!s.next||!v.date||v.date<s.next)?x:0)
+ return box('После покупки · '+money(rest)+'<br>На жизнь · '+money(projected)+'<br>В день · '+daily(Math.max(0,projected))+(+v.count?'<br>План возврата без учета дохода · '+split(x,+v.count).map(money).join(' + '):''))
  })
  }
  if(a==='repay'){
@@ -133,7 +164,7 @@ function action(a,k){
  $('parts').innerHTML='<h2>Распределение</h2>'+rows.map((r,i)=>amount('r'+i,r.label?esc(r.label)+(r.value<r.want?' · нужно '+money(r.want):''):'Сумма',num(r.value))).join('')
  signature=sig
  }
- return box('Осталось распределить · '+money(cents(v.income)-total(values()))+'<br>Баланс изменится после отметки перевода')
+ return box('На покупки из бюджета до выплаты · '+money(reserved('life','',v.next))+'<br>Осталось распределить · '+money(cents(v.income)-total(values()))+'<br>Баланс изменится после отметки перевода')
  })
  }
  if(a==='tick'){

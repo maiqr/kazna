@@ -24,7 +24,7 @@ function allocate(s,amount,date,next,type){
   left-=value
  }
  for(const r of s.rules)if((!r.type||r.type===type)&&(!r.until||r.until>=date))give(r.id,r.name,r.amount)
- give('life','На жизнь',s.rate*days-(s.use?s.accounts.life.balance:0))
+ give('life','На жизнь',s.rate*days-(s.use?Math.max(0,s.accounts.life.balance-sum((s.purchases||[]).filter(p=>p.id==='life'&&(!p.date||p.date<next)).map(p=>p.value))):0))
  for(const p of s.plans)if(p.left)give(p.id,'Возврат · '+p.name,Math.ceil(p.left/p.count),p.key)
  for(const [id,a] of Object.entries(s.accounts))if(a.target){
  let gap=a.target-a.balance-sum(s.plans.filter(p=>p.id===id).map(p=>p.left))

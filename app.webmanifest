@@ -1,1 +1,1 @@
-{"name":"Казна","short_name":"Казна","lang":"ru","start_url":"./","scope":"./","display":"standalone","background_color":"#f9f6f1","theme_color":"#f9f6f1","icons":[{"src":"icon.png","type":"image/png","sizes":"512x512"},{"src":"small.png","type":"image/png","sizes":"192x192"}]}
+{"name":"Казна","short_name":"Казна","lang":"ru","start_url":"./","scope":"./","display":"standalone","background_color":"#f6f6f6","theme_color":"#f6f6f6","icons":[{"src":"kazna-512.png","type":"image/png","sizes":"512x512"},{"src":"kazna-192.png","type":"image/png","sizes":"192x192"}]}
