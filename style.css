@@ -1,10 +1,11 @@
-:root{--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;--paper:#f6f6f6;--ink:#171717;--muted:#707070;--line:#ededed}
+:root{--mono:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;--paper:#f6f6f6;--ink:#171717;--muted:#707070;--line:#ededed}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
 main,nav{max-width:530px;margin:auto}
 main{padding:calc(16px + env(safe-area-inset-top)) 16px calc(105px + env(safe-area-inset-bottom))}
 header,.row,.brand,.actions,nav,.stats{display:flex;align-items:center;justify-content:space-between;gap:10px}
 header{margin-bottom:20px}.brand{font-weight:550;font-size:19px;letter-spacing:-.06em}.brand img{width:32px;border-radius:9px}
+.settings-button{width:42px;height:42px;min-height:42px;padding:0;display:grid;place-items:center;border-radius:14px;background:#29292e;color:#f5f5f5;border:1px solid #ffffff12}.settings-button svg{width:23px;height:23px;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 h1,h2,p{margin:0}h1{font-size:clamp(32px,9vw,42px);font-weight:400;line-height:1.08;letter-spacing:-.064em;margin:15px 0}
 h1 span{color:#999}h2{font-size:23px;line-height:1.15;font-weight:450;margin:28px 0 11px;letter-spacing:-.045em}
 small,label{display:block;color:var(--muted);font-size:13px;letter-spacing:-.01em;line-height:1.5}
@@ -48,3 +49,501 @@ input[type=checkbox]{display:inline;width:20px;min-height:20px;vertical-align:mi
 form .row{padding:4px 0}output{display:block}form .primary{position:sticky;bottom:0;background:white;color:#111}
 body:has(dialog[open]){overflow:hidden}
 @media(max-width:360px){main{padding-inline:10px}.row strong{font-size:12px}nav button{font-size:9px}.delete{width:32px}.card{padding:0 10px}}
+.summary .stats strong{display:block;color:#111!important;-webkit-text-fill-color:#111!important;opacity:1!important;font:650 20px/1.3 ui-monospace,Menlo,monospace!important;margin-top:4px}.summary .stats small{color:#484848!important;-webkit-text-fill-color:#484848!important;opacity:1!important}.summary .stats,.summary .stats>div{opacity:1!important;background:#fff!important}
+/* Dashboard redesign */
+h2.section-title{margin-top:30px}
+.hero{background:#fff;border-radius:22px;padding:20px 18px 17px;box-shadow:0 2px 14px #00000008}
+.eyebrow{font:10px/1.4 var(--mono);letter-spacing:.1em;color:#777;text-transform:uppercase}
+.hero-value{font-size:clamp(38px,12vw,54px);line-height:1.15;letter-spacing:-.07em;font-weight:520;margin:10px 0 7px}
+.hero-meta{font-size:12px;color:#686868}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:19px;padding-top:15px;border-top:1px solid #ececec}
+.hero-stats small{font:10px/1.4 var(--mono);text-transform:uppercase;letter-spacing:.07em;color:#666}
+.hero-stats strong{display:block;font:600 clamp(20px,6vw,27px)/1.2 var(--mono);letter-spacing:-.06em;margin-top:7px;color:#111}
+.next-pay{display:flex;justify-content:space-between;align-items:center;margin-top:17px;padding-top:13px;border-top:1px solid #eee;font-size:13px}
+.marker{position:relative;display:inline-block;padding:0 .09em .025em;isolation:isolate}
+.marker:before{content:"";position:absolute;z-index:-1;inset:5% -0.07em 2%;background:var(--mark-bg);border-left:3px solid var(--mark);border-right:3px solid var(--mark)}
+.marker:after{content:"";position:absolute;z-index:1;width:8px;height:8px;border-radius:50%;background:var(--mark);left:-.12em;top:-.08em;box-shadow:0 0 0 2px #fff}
+.marker-blue{--mark:#1761e8;--mark-bg:#dceaff}
+.marker-yellow{--mark:#e8ae32;--mark-bg:#fff0c8}
+.marker-pink{--mark:#c84b8b;--mark-bg:#f8dce9}
+.account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:12px}
+.account-card{position:relative;display:block;width:100%;min-width:0;min-height:155px;text-align:left;color:#f8f8f8;background:linear-gradient(145deg,#343434 0%,#242424 58%,#171717 100%);border:1px solid #ffffff14;border-radius:21px;padding:15px 14px 14px;overflow:hidden;box-shadow:0 9px 22px #00000012,inset 0 1px 0 #ffffff17}
+.account-card:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 10% 0%,#ffffff18,transparent 58%);pointer-events:none}
+.account-card>*{position:relative}
+.account-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.account-name{font-size:13px;font-weight:520;letter-spacing:-.02em;color:#f3f3f3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-glyph{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:9px;background:#ffffff13;color:#cfcfcf;font:12px var(--mono)}
+.account-balance{font:500 clamp(20px,5.3vw,26px)/1.2 var(--mono);letter-spacing:-.07em;margin:15px 0 5px;white-space:nowrap}
+.account-detail{font-size:10px;line-height:1.4;color:#aaa;min-height:28px}
+.meter{height:7px;border-radius:20px;background:#ffffff24;overflow:hidden;margin-top:11px;box-shadow:inset 0 1px 2px #0005}
+.meter span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--meter-a),var(--meter-b));box-shadow:0 0 11px color-mix(in srgb,var(--meter-b) 65%,transparent);min-width:0}
+.account-card.life{--meter-a:#b6f56a;--meter-b:#49e7c7}
+.account-card.vault{--meter-a:#ffd56a;--meter-b:#ff9c50}
+.account-card.fund{--meter-a:#b7f36a;--meter-b:#45e6c6}
+.account-card.trip{--meter-a:#6bbcff;--meter-b:#a58cff}
+.account-card.health{--meter-a:#ff9cbd;--meter-b:#e66f9b}
+.account-card.fun{--meter-a:#ffcf77;--meter-b:#ff8f69}
+.account-card[aria-label]{cursor:pointer}
+.account-card:active{transform:scale(.985)}
+.planned-card{background:#fff;border-radius:17px;padding:4px 14px;margin:10px 0}
+.planned-card .row{padding:12px 0}
+.planned-card .row small{font:10px/1.4 var(--mono);text-transform:uppercase}
+.plan-summary{background:#242424;color:#fff;border-radius:19px;padding:15px;margin:9px 0}
+.plan-summary .row{border-color:#ffffff20}
+.plan-summary small{color:#aaa}
+.plan-summary progress{accent-color:#b4f16c}
+.dashboard-note{font-size:12px;color:#777;margin:8px 2px 0}
+@media(max-width:360px){.account-grid{gap:8px}.account-card{padding:12px 10px;min-height:146px}.account-balance{font-size:19px}.account-name{font-size:12px}}
+
+/* Kazna: dark theme by default */
+:root{
+  color-scheme:dark;
+  --paper:#0b0b0c;
+  --ink:#f4f4f5;
+  --muted:#a1a1aa;
+  --line:#343438;
+}
+body{background:#0b0b0c;color:#f4f4f5}
+h1 span{color:#777}
+small,label{color:#a1a1aa}
+button{background:#29292d;color:#f4f4f5}
+header button,.link{color:#f4f4f5}
+.summary,.card,.planned-card{background:#1b1b1f;color:#f4f4f5;border:1px solid #ffffff0d}
+.summary{box-shadow:0 10px 28px #0005}
+.summary .stats{border-color:#39393e}
+.summary .stats,.summary .stats>div{background:#1b1b1f!important}
+.summary .stats strong{color:#f5f5f5!important;-webkit-text-fill-color:#f5f5f5!important}
+.summary .stats small{color:#b4b4bc!important;-webkit-text-fill-color:#b4b4bc!important}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#252529 0%,#1a1a1e 72%);color:#f5f5f5;border:1px solid #ffffff12;box-shadow:0 12px 30px #0006}
+.hero::before{content:"";position:absolute;z-index:0;inset:-34%;pointer-events:none;opacity:.62;filter:blur(24px);background-image:radial-gradient(ellipse at 18% 28%,rgba(75,125,255,.34) 0%,transparent 42%),radial-gradient(ellipse at 82% 20%,rgba(60,220,190,.23) 0%,transparent 40%),radial-gradient(ellipse at 54% 88%,rgba(151,103,255,.22) 0%,transparent 44%),radial-gradient(ellipse at 94% 76%,rgba(53,150,255,.16) 0%,transparent 38%);background-size:140% 140%,155% 155%,165% 165%,175% 175%;background-position:0% 20%,100% 0%,50% 100%,100% 100%;animation:kazna-hero-colors 17s ease-in-out infinite alternate}
+.hero>*{position:relative;z-index:1}
+@keyframes kazna-hero-colors{0%{background-position:0% 20%,100% 0%,50% 100%,100% 100%;transform:translate3d(-1.5%,-1%,0) scale(1)}50%{background-position:70% 80%,20% 65%,100% 10%,15% 40%;transform:translate3d(1.5%,1%,0) scale(1.035)}100%{background-position:100% 45%,0% 100%,20% 0%,0% 10%;transform:translate3d(-.5%,1.5%,0) scale(1.015)}}
+.hero-meta,.hero-stats small{color:#aaa}
+.hero-stats{border-color:#3a3a40}
+.hero-stats strong{color:#fff}
+.next-pay{border-color:#3a3a40}
+.marker:after{box-shadow:0 0 0 2px #202024}
+.marker-blue{--mark:#5c91ff;--mark-bg:#cfe0ff}
+.marker-yellow{--mark:#f0bd4d;--mark-bg:#ffe4a3}
+.marker-pink{--mark:#e36ba8;--mark-bg:#f5c5df}
+.account-card{border-color:#ffffff20}
+.planned-card{background:#1b1b1f}
+.row{border-color:#38383d}
+.box{background:#29292e;color:#eee}
+.note,.dashboard-note{color:#a1a1aa}
+progress{accent-color:#b8f16d}
+progress::-webkit-progress-bar{background:#3a3a40}
+progress::-webkit-progress-value{background:#b8f16d}
+nav{background:#18181b;color:#f5f5f5;border:1px solid #ffffff12;border-bottom:0;box-shadow:0 -8px 30px #0007}
+nav button{color:#a1a1aa}
+nav .active{color:#fff}
+nav .add{background:#f4f4f5;color:#111}
+dialog{background:#1b1b1f;color:#f5f5f5;border:1px solid #ffffff16}
+dialog button,dialog .box{background:#303036;color:#f5f5f5}
+dialog .link{color:#d4d4d8}
+input,select{background:#2a2a30;color:#f5f5f5;border:1px solid #44444b}
+input::placeholder{color:#85858e}
+form .primary{background:#f4f4f5;color:#111}
+.primary{background:#f4f4f5;color:#111}
+button:focus-visible{outline:2px solid #a1a1aa;outline-offset:2px}
+@media(prefers-color-scheme:light){
+  /* Deliberately keep Kazna dark even when the device uses light appearance */
+  :root{color-scheme:dark}
+}
+
+
+/* Typography refinement: proportional numerals, no decorative highlights */
+body{font-variant-numeric:normal}
+strong{font-family:inherit;font-weight:600;letter-spacing:-.035em}
+.stats strong{font-family:inherit;font-weight:600;letter-spacing:-.025em}
+.hero-stats strong{font:600 clamp(20px,6vw,27px)/1.2 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;letter-spacing:-.04em}
+.account-card strong,.account-card .balance,.account-card .value{font-family:inherit;font-variant-numeric:normal;letter-spacing:-.035em}
+input[inputmode=decimal]{font-family:inherit}
+.marker{padding:0;background:none;isolation:auto}
+.marker:before,.marker:after{content:none!important;display:none!important}
+.marker-blue,.marker-yellow,.marker-pink{--mark:transparent;--mark-bg:transparent}
+
+
+/* Final cleanup: no marker decoration and proportional type everywhere */
+.marker,.marker-blue,.marker-yellow,.marker-pink{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;isolation:auto!important}
+.marker:before,.marker:after,.marker-blue:before,.marker-blue:after,.marker-yellow:before,.marker-yellow:after,.marker-pink:before,.marker-pink:after{content:none!important;display:none!important}
+body,body *{font-variant-numeric:normal}
+strong,.big,.hero-value,.hero-stats strong,.account-card strong{font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif!important;font-variant-numeric:normal!important}
+
+
+/* Floating icon navigation inspired by the reference */
+#nav{
+  position:fixed!important;
+  z-index:20;
+  left:12px!important;
+  right:12px!important;
+  bottom:calc(8px + env(safe-area-inset-bottom))!important;
+  width:calc(100% - 24px)!important;
+  max-width:506px!important;
+  margin:0 auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-around!important;
+  gap:5px!important;
+  padding:8px 10px!important;
+  border:1px solid rgba(255,255,255,.09)!important;
+  border-radius:27px!important;
+  background:rgba(29,29,33,.94)!important;
+  color:#f5f5f5!important;
+  box-shadow:0 10px 34px rgba(0,0,0,.42)!important;
+  -webkit-backdrop-filter:blur(22px);
+  backdrop-filter:blur(22px);
+}
+#nav button{
+  width:46px!important;
+  height:46px!important;
+  min-height:46px!important;
+  flex:0 0 46px!important;
+  display:grid!important;
+  place-items:center!important;
+  gap:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:16px!important;
+  background:transparent!important;
+  color:#a5a5ad!important;
+  font-size:0!important;
+  line-height:0!important;
+  text-transform:none!important;
+  letter-spacing:0!important;
+  box-shadow:none!important;
+}
+#nav button span{display:none!important}
+#nav button svg{
+  display:block!important;
+  width:24px!important;
+  height:24px!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:2.35!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+}
+#nav button.active{
+  color:#fff!important;
+  background:#39393f!important;
+}
+#nav button.add{
+  width:52px!important;
+  height:52px!important;
+  min-height:52px!important;
+  flex:0 0 52px!important;
+  max-width:none!important;
+  border-radius:50%!important;
+  background:#f4f4f5!important;
+  color:#151518!important;
+}
+#nav button.add svg{
+  width:26px!important;
+  height:26px!important;
+  stroke-width:2.7!important;
+}
+#nav button:active{transform:scale(.94);opacity:.85}
+@media(max-width:360px){
+  #nav{left:9px!important;right:9px!important;width:calc(100% - 18px)!important;padding-inline:7px!important;gap:2px!important}
+  #nav button{width:42px!important;flex-basis:42px!important;height:44px!important}
+  #nav button.add{width:48px!important;flex-basis:48px!important;height:48px!important}
+}
+
+
+/* Navigation refinement v6: rounded pictograms and exact centering */
+#nav{
+  align-items:center!important;
+  justify-content:space-around!important;
+}
+#nav button,
+#nav button.active{
+  position:relative!important;
+  width:48px!important;
+  height:48px!important;
+  min-width:48px!important;
+  min-height:48px!important;
+  flex:0 0 48px!important;
+  padding:0!important;
+  display:block!important;
+  border-radius:17px!important;
+  transform:none!important;
+  box-sizing:border-box!important;
+}
+#nav button svg{
+  position:absolute!important;
+  left:50%!important;
+  top:50%!important;
+  display:block!important;
+  width:25px!important;
+  height:25px!important;
+  margin:0!important;
+  transform:translate(-50%,-50%)!important;
+  fill:none!important;
+  stroke:currentColor!important;
+  stroke-width:2!important;
+  stroke-linecap:round!important;
+  stroke-linejoin:round!important;
+  overflow:visible!important;
+}
+#nav button.active{
+  background:#39393f!important;
+  color:#fff!important;
+}
+#nav button.add,
+#nav button.add:active{
+  width:52px!important;
+  height:52px!important;
+  min-width:52px!important;
+  min-height:52px!important;
+  flex:0 0 52px!important;
+  border-radius:50%!important;
+  display:block!important;
+  background:#f4f4f5!important;
+  color:#151518!important;
+}
+#nav button.add svg{
+  width:27px!important;
+  height:27px!important;
+  stroke-width:2.9!important;
+}
+#nav button:active{
+  opacity:1!important;
+}
+#nav button:not(.add):active{
+  background:#39393f!important;
+}
+#nav button span{display:none!important}
+@media(max-width:360px){
+  #nav button,#nav button.active{
+    width:44px!important;
+    height:44px!important;
+    min-width:44px!important;
+    min-height:44px!important;
+    flex-basis:44px!important;
+  }
+  #nav button.add,#nav button.add:active{
+    width:48px!important;
+    height:48px!important;
+    min-width:48px!important;
+    min-height:48px!important;
+    flex-basis:48px!important;
+  }
+}
+
+
+/* Unified progress palette: match the dark payday summary card */
+progress{
+  width:100%!important;
+  height:6px!important;
+  border:0!important;
+  border-radius:999px!important;
+  overflow:hidden!important;
+  background:#3a3a40!important;
+  accent-color:#d4d4d8!important;
+}
+progress::-webkit-progress-bar{
+  background:#3a3a40!important;
+  border-radius:999px!important;
+}
+progress::-webkit-progress-value{
+  background:linear-gradient(90deg,#a8a8ad 0%,#e1e1e4 100%)!important;
+  border-radius:999px!important;
+}
+progress::-moz-progress-bar{
+  background:linear-gradient(90deg,#a8a8ad 0%,#e1e1e4 100%)!important;
+  border-radius:999px!important;
+}
+.account-card progress,
+.plan-summary progress{
+  accent-color:#d4d4d8!important;
+}
+
+
+/* Unified card system: match account cards to the payday summary */
+.hero,
+.account-card,
+.plan-summary,
+.planned-card{
+  background:linear-gradient(145deg,#252529 0%,#1a1a1e 72%)!important;
+  color:#f5f5f5!important;
+  border:1px solid #ffffff12!important;
+  border-radius:22px!important;
+  box-shadow:0 12px 30px #0006,inset 0 1px 0 #ffffff08!important;
+}
+.account-card{
+  min-height:154px!important;
+  padding:17px 16px 16px!important;
+  text-align:left!important;
+  overflow:hidden!important;
+}
+.account-card:before{
+  background:radial-gradient(ellipse at 10% 0%,#ffffff12,transparent 62%)!important;
+}
+.account-head{gap:8px!important}
+.account-name{
+  color:#f5f5f5!important;
+  font-size:14px!important;
+  font-weight:550!important;
+  letter-spacing:-.02em!important;
+}
+.account-glyph{
+  background:#ffffff12!important;
+  color:#d4d4d8!important;
+  border:1px solid #ffffff0b!important;
+}
+.account-balance{
+  color:#f7f7f8!important;
+  font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif!important;
+  font-size:clamp(23px,6vw,31px)!important;
+  font-weight:560!important;
+  letter-spacing:-.045em!important;
+  line-height:1.15!important;
+  margin:16px 0 5px!important;
+}
+.account-detail{
+  color:#aaa!important;
+  font-size:11px!important;
+  line-height:1.4!important;
+  min-height:25px!important;
+}
+.meter{
+  height:8px!important;
+  margin-top:13px!important;
+  border-radius:999px!important;
+  background:#3a3a40!important;
+  box-shadow:inset 0 1px 2px #0007!important;
+  overflow:hidden!important;
+}
+.meter span{
+  min-width:0!important;
+  border-radius:999px!important;
+  box-shadow:0 0 13px color-mix(in srgb,var(--meter-b) 58%,transparent)!important;
+}
+.account-card.life{--meter-a:#b6f56a;--meter-b:#49e7c7}
+.account-card.vault,.plan-summary.vault{--meter-a:#ffd56a;--meter-b:#ff9c50}
+.account-card.fund,.plan-summary.fund{--meter-a:#b7f36a;--meter-b:#45e6c6}
+.account-card.trip,.plan-summary.trip{--meter-a:#6bbcff;--meter-b:#a58cff}
+.account-card.health,.plan-summary.health{--meter-a:#ff9cbd;--meter-b:#e66f9b}
+.account-card.fun,.plan-summary.fun{--meter-a:#ffcf77;--meter-b:#ff8f69}
+
+/* Native progress elements use the same glowing gradient treatment */
+progress{
+  width:100%!important;
+  height:8px!important;
+  border:0!important;
+  border-radius:999px!important;
+  overflow:hidden!important;
+  background:#3a3a40!important;
+  accent-color:var(--meter-b,#ff9c50)!important;
+  margin:9px 0 12px!important;
+}
+progress::-webkit-progress-bar{
+  background:#3a3a40!important;
+  border-radius:999px!important;
+}
+progress::-webkit-progress-value{
+  background:linear-gradient(90deg,var(--meter-a,#ffd56a),var(--meter-b,#ff9c50))!important;
+  border-radius:999px!important;
+  box-shadow:0 0 13px color-mix(in srgb,var(--meter-b,#ff9c50) 58%,transparent)!important;
+}
+progress::-moz-progress-bar{
+  background:linear-gradient(90deg,var(--meter-a,#ffd56a),var(--meter-b,#ff9c50))!important;
+  border-radius:999px!important;
+  box-shadow:0 0 13px color-mix(in srgb,var(--meter-b,#ff9c50) 58%,transparent)!important;
+}
+.plan-summary{
+  padding:15px!important;
+  margin:10px 0!important;
+}
+.plan-summary .row{border-color:#ffffff20!important}
+.plan-summary small{color:#aaa!important}
+.planned-card{padding:5px 15px!important}
+
+/* Unified goal progress: blue at the start, green only at 100% completion */
+:root{--progress-blue:#5795ff;--progress-green:#55e2a2}
+.meter span{
+  background-image:linear-gradient(90deg,var(--progress-blue) 0%,var(--progress-green) 100%)!important;
+  background-size:var(--fill-scale,100%) 100%!important;
+  background-position:left center;
+  background-repeat:no-repeat!important;
+  box-shadow:0 0 12px #5795ff40!important;
+}
+progress::-webkit-progress-value{
+  background-image:linear-gradient(90deg,var(--progress-blue) 0%,var(--progress-green) 100%)!important;
+  background-size:var(--fill-scale,100%) 100%!important;
+  background-position:left center;
+  background-repeat:no-repeat!important;
+  box-shadow:0 0 12px #5795ff40!important;
+}
+progress::-moz-progress-bar{
+  background-image:linear-gradient(90deg,var(--progress-blue) 0%,var(--progress-green) 100%)!important;
+  background-size:var(--fill-scale,100%) 100%!important;
+  background-position:left center;
+  background-repeat:no-repeat!important;
+  box-shadow:0 0 12px #5795ff40!important;
+}
+
+
+/* Animated blue-to-green shimmer for every goal progress bar */
+@keyframes kazna-progress-shimmer {
+  from { background-position: -180% 0, left center; }
+  to   { background-position: 180% 0, left center; }
+}
+.meter span {
+  background-image:
+    linear-gradient(110deg, transparent 38%, rgba(255,255,255,.13) 47%, rgba(255,255,255,.30) 50%, rgba(255,255,255,.13) 53%, transparent 62%),
+    linear-gradient(90deg, var(--progress-blue) 0%, var(--progress-green) 100%) !important;
+  background-size: 180% 100%, var(--fill-scale,100%) 100% !important;
+  background-position: -180% 0, left center;
+  background-repeat: no-repeat !important;
+  animation: kazna-progress-shimmer 3.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero::before,
+  .meter span {
+    animation: none !important;
+    background-position: center center, left center !important;
+  }
+}
+
+/* Create-account tile lives inside the account grid */
+.create-account-card{
+  display:flex!important;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  min-height:154px!important;
+  color:#e7e7ea!important;
+  text-align:center!important;
+  background:linear-gradient(145deg,#242428 0%,#19191d 100%)!important;
+  border:1px dashed #ffffff2b!important;
+  box-shadow:inset 0 1px 0 #ffffff08!important;
+}
+.create-account-card.full-row{
+  grid-column:1/-1;
+  flex-direction:row;
+  min-height:84px!important;
+  margin-top:9px!important;
+}
+.create-account-icon{
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  border-radius:12px;
+  background:#ffffff12;
+  color:#f5f5f5;
+}
+.create-account-icon svg{width:21px;height:21px;display:block;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round}
+.create-account-label{font-size:14px;font-weight:520;letter-spacing:-.02em}
+.meter span{transition:width 1.15s cubic-bezier(.22,.75,.2,1)}
+
+
+/* Account deletion and balance transfer */
+.account-delete-wrap{margin-top:22px;padding-top:16px;border-top:1px solid #343434}
+.account-delete-wrap .note{color:#aaa;line-height:1.5;margin:0 0 11px}
+.danger-action{width:100%;background:#3a2022!important;color:#ffaaaa!important;border:1px solid #7d3439!important}
+.transfer-preview{background:#242429;border:1px solid #ffffff12;border-radius:14px;padding:12px;margin:12px 0;color:#e8e8eb;font-size:13px;line-height:1.5}
+.transfer-preview strong{font-family:inherit;font-size:14px;color:#fff}

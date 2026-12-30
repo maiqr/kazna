@@ -30,7 +30,8 @@ function allocate(s,amount,date,next,type){
  let gap=a.target-a.balance-sum(s.plans.filter(p=>p.id===id).map(p=>p.left))
  if(gap>0)give(id,a.name,Math.ceil(gap/(a.by?Math.max(1,1+Math.floor((day(a.by)-day(date))/s.interval)):1)))
  }
- give('fund',s.accounts.fund.name,left)
+ const fallback=s.accounts.fund?'fund':Object.keys(s.accounts).find(id=>id!=='life')||'life'
+ if(left>0)give(fallback,s.accounts[fallback].name,left)
  return rows
 }
 function confirmRow(s,r){
